@@ -8,7 +8,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
-    origin: "https://ai-resume-mern-app-backend.vercel.app/",
+    origin: "https://ai-resume-mern-app-frontend.vercel.app",
     credentials: true,
   }),
 );
