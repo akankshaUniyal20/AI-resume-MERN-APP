@@ -1,0 +1,166 @@
+/* Dashboard Header */
+.dashboard-header {
+  width: 100%;
+  padding: 18px 40px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  background: #050816;
+  border-bottom: 1px solid #1f2937;
+
+  position: sticky;
+  top: 0;
+  z-index: 999;
+}
+
+/* Logo */
+.dashboard-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+
+  .logo-icon {
+    font-size: 32px;
+    color: #ffffff;
+  }
+
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 34px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+    line-height: 1;
+
+    span {
+      color: #ff2d8d;
+    }
+  }
+}
+
+/* User Menu */
+.dashboard-user-menu {
+  position: relative;
+}
+
+/* User Button */
+.dashboard-user-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px 16px;
+
+  border: 1px solid #2b3548;
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.04);
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: #ff2d8d;
+    background: rgba(255, 45, 141, 0.08);
+  }
+
+  .user-icon {
+    font-size: 28px;
+    color: #ffffff;
+  }
+
+  .user-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: #ffffff;
+  }
+
+  .arrow-icon {
+    font-size: 12px;
+    color: #9ca3af;
+  }
+}
+
+/* Dropdown */
+.dashboard-dropdown {
+  position: absolute;
+  top: 65px;
+  right: 0;
+
+  width: 230px;
+
+  background: #111827;
+
+  border: 1px solid #2b3548;
+  border-radius: 18px;
+
+  overflow: hidden;
+
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+
+  animation: fadeDropdown 0.25s ease;
+
+  z-index: 999;
+}
+
+/* Dropdown Item */
+.dashboard-dropdown-item {
+  width: 100%;
+
+  padding: 16px 18px;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  background: transparent;
+  border: none;
+
+  color: #d1d5db;
+  font-size: 15px;
+  font-weight: 500;
+
+  cursor: pointer;
+  transition: 0.3s ease;
+
+  svg {
+    font-size: 18px;
+  }
+
+  &:hover {
+    background: #1f2937;
+    color: #ffffff;
+  }
+
+  &.logout {
+    color: #ff2d8d;
+
+    &:hover {
+      background: rgba(255, 45, 141, 0.1);
+    }
+  }
+}
+
+/* Divider */
+.dashboard-divider {
+  height: 1px;
+  background: #2b3548;
+}
+
+/* Animation */
+@keyframes fadeDropdown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
