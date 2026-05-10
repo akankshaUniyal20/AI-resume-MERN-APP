@@ -45,7 +45,8 @@ async function registerUserController(req, res) {
     httpOnly: true,
     secure: true,
     sameSite: "none",
-    maxAge: 24 * 60 * 60 * 1000, // 1 day
+    path: "/",
+    maxAge: 24 * 60 * 60 * 1000,
   });
 
   res.status(201).json({
@@ -92,6 +93,7 @@ async function loginUserController(req, res) {
     httpOnly: true,
     secure: true,
     sameSite: "none",
+    path: "/",
     maxAge: 24 * 60 * 60 * 1000, // 1 day
   });
   res.status(200).json({
@@ -120,6 +122,7 @@ async function logoutUserController(req, res) {
     httpOnly: true,
     secure: true,
     sameSite: "none",
+    path: "/",
   });
 
   res.status(200).json({
