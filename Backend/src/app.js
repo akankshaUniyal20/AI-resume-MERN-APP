@@ -8,7 +8,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
-    origin: "https://ai-resume-mern-app-frontend.vercel.app",
+    origin: "http://localhost:5173",
     credentials: true,
   }),
 );
