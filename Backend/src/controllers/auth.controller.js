@@ -41,13 +41,7 @@ async function registerUserController(req, res) {
     { expiresIn: "1d" },
   );
 
-  res.cookie("token", token, {
-    httpOnly: true,
-    secure: true,
-    sameSite: "none",
-    path: "/",
-    maxAge: 24 * 60 * 60 * 1000,
-  });
+  res.cookie("token", token);
 
   res.status(201).json({
     message: "User registered successfully",
@@ -89,6 +83,9 @@ async function loginUserController(req, res) {
     { expiresIn: "1d" },
   );
 
+<<<<<<< HEAD
+  res.cookie("token", token);
+=======
   res.cookie("token", token, {
     httpOnly: true,
     secure: true,
@@ -96,6 +93,7 @@ async function loginUserController(req, res) {
     path: "/",
     maxAge: 24 * 60 * 60 * 1000, // 1 day
   });
+>>>>>>> 3ca01ba9e72d97a4ed68dc8abe0fcebca1d822d6
   res.status(200).json({
     message: "User loggedIn successfully.",
     user: {
@@ -118,12 +116,16 @@ async function logoutUserController(req, res) {
     await tokenBlacklistModel.create({ token });
   }
 
+<<<<<<< HEAD
+  res.clearCookie("token");
+=======
   res.clearCookie("token", {
     httpOnly: true,
     secure: true,
     sameSite: "none",
     path: "/",
   });
+>>>>>>> 3ca01ba9e72d97a4ed68dc8abe0fcebca1d822d6
 
   res.status(200).json({
     message: "User logged out successfully",
