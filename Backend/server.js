@@ -2,14 +2,9 @@ require("dotenv").config();
 const app = require("./src/app");
 const connectToDB = require("./src/config/database");
 
-let isConnected = false;
-app.use(async (req, res, next) => {
-  if (!isConnected) {
-    await connectToDB();
-    isConnected = true;
-  }
-  next();
-});
+connectToDB();
+
+module.exports = app;
 
 // app.listen(3000, () => {
 //   console.log("Server is running on port 3000");
