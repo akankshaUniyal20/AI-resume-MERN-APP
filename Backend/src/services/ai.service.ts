@@ -1,12 +1,16 @@
-const { GoogleGenAI } = require("@google/genai");
-const { z } = require("zod");
-const { zodToJsonSchema } = require("zod-to-json-schema");
-const puppeteer = require("puppeteer-core");
-const chromium = require("@sparticuz/chromium");
+import { GoogleGenAI } from "@google/genai";
+import { z } from "zod";
+import { zodToJsonSchema } from "zod-to-json-schema";
+import puppeteer from "puppeteer";
+import chromium from "@sparticuz/chromium";
+
+/* ---------------- AI Client ---------------- */
 
 const ai = new GoogleGenAI({
-  apiKey: process.env.GOOGLE_GENAI_API_KEY,
+  apiKey: process.env.GOOGLE_GENAI_API_KEY as string,
 });
+
+/* ---------------- Interview Schema ---------------- */
 
 const interviewReportSchema = z.object({
   matchScore: z
@@ -14,6 +18,7 @@ const interviewReportSchema = z.object({
     .describe(
       "A score between 0 and 100 indicating how well the candidate's profile matches the job describe",
     ),
+
   technicalQuestions: z
     .array(
       z.object({
@@ -33,6 +38,7 @@ const interviewReportSchema = z.object({
     .describe(
       "Technical questions that can be asked in the interview along with their intention and how to answer them",
     ),
+
   behavioralQuestions: z
     .array(
       z.object({
@@ -52,6 +58,7 @@ const interviewReportSchema = z.object({
     .describe(
       "Behavioral questions that can be asked in the interview along with their intention and how to answer them",
     ),
+
   skillGaps: z
     .array(
       z.object({
@@ -66,6 +73,7 @@ const interviewReportSchema = z.object({
     .describe(
       "List of skill gaps in the candidate's profile along with their severity",
     ),
+
   preparationPlan: z
     .array(
       z.object({
@@ -80,13 +88,12 @@ const interviewReportSchema = z.object({
         tasks: z
           .array(z.string())
           .describe(
-            "List of tasks to be done on this day to follow the preparation plan, e.g. read a specific book or article, solve a set of problems, watch a video etc.",
+            "List of tasks to be done on this day to follow the preparation plan",
           ),
       }),
     )
-    .describe(
-      "A day-wise preparation plan for the candidate to follow in order to prepare for the interview effectively",
-    ),
+    .describe("A day-wise preparation plan for the candidate"),
+
   title: z
     .string()
     .describe(
@@ -94,15 +101,31 @@ const interviewReportSchema = z.object({
     ),
 });
 
-async function generateInterviewReport({
+/* ---------------- Types ---------------- */
+
+export interface GenerateInterviewReportParams {
+  resume: string;
+  selfDescription: string;
+  jobDescription: string;
+}
+
+export interface GenerateResumePdfParams {
+  resume: string;
+  selfDescription: string;
+  jobDescription: string;
+}
+
+/* ---------------- Interview Report Generator ---------------- */
+
+export async function generateInterviewReport({
   resume,
   selfDescription,
   jobDescription,
-}) {
+}: GenerateInterviewReportParams) {
   const prompt = `Generate an interview report for a candidate with the following details:
-                        Resume: ${resume}
-                        Self Description: ${selfDescription}
-                        Job Description: ${jobDescription}
+Resume: ${resume}
+Self Description: ${selfDescription}
+Job Description: ${jobDescription}
 `;
 
   const response = await ai.models.generateContent({
@@ -114,16 +137,30 @@ async function generateInterviewReport({
     },
   });
 
-  return JSON.parse(response.text);
+  return JSON.parse(response.text as string);
 }
 
-async function generatePdfFromHtml(htmlContent) {
-  const browser = await puppeteer.launch({
-    args: chromium.args,
-    defaultViewport: chromium.defaultViewport,
-    executablePath: await chromium.executablePath(),
-    headless: chromium.headless,
-  });
+/* ---------------- PDF Generator ---------------- */
+
+export async function generatePdfFromHtml(htmlContent: string) {
+  let browser;
+
+  const isProd = process.env.NODE_ENV === "production";
+
+  if (isProd) {
+    // ✅ VERCEL / SERVERLESS
+    browser = await puppeteer.launch({
+      args: chromium.args,
+      executablePath: await chromium.executablePath(),
+      headless: chromium.headless,
+    });
+  } else {
+    // ✅ LOCAL WINDOWS FIX (NO chromium path here)
+    browser = await puppeteer.launch({
+      headless: "new",
+      args: ["--no-sandbox", "--disable-setuid-sandbox"],
+    });
+  }
 
   const page = await browser.newPage();
 
@@ -133,13 +170,13 @@ async function generatePdfFromHtml(htmlContent) {
 
   const pdfBuffer = await page.pdf({
     format: "A4",
+    printBackground: true,
     margin: {
       top: "20mm",
       bottom: "20mm",
       left: "15mm",
       right: "15mm",
     },
-    printBackground: true,
   });
 
   await browser.close();
@@ -147,27 +184,27 @@ async function generatePdfFromHtml(htmlContent) {
   return pdfBuffer;
 }
 
-async function generateResumePdf({ resume, selfDescription, jobDescription }) {
-  const resumePdfSchema = z.object({
-    html: z
-      .string()
-      .describe(
-        "The HTML content of the resume which can be converted to PDF using any library like puppeteer",
-      ),
-  });
+/* ---------------- Resume PDF Generator ---------------- */
 
+const resumePdfSchema = z.object({
+  html: z
+    .string()
+    .describe("The HTML content of the resume which can be converted to PDF"),
+});
+
+export async function generateResumePdf({
+  resume,
+  selfDescription,
+  jobDescription,
+}: GenerateResumePdfParams) {
   const prompt = `Generate resume for a candidate with the following details:
-                        Resume: ${resume}
-                        Self Description: ${selfDescription}
-                        Job Description: ${jobDescription}
+Resume: ${resume}
+Self Description: ${selfDescription}
+Job Description: ${jobDescription}
 
-                        the response should be a JSON object with a single field "html" which contains the HTML content of the resume which can be converted to PDF using any library like puppeteer.
-                        The resume should be tailored for the given job description and should highlight the candidate's strengths and relevant experience. The HTML content should be well-formatted and structured, making it easy to read and visually appealing.
-                        The content of resume should be not sound like it's generated by AI and should be as close as possible to a real human-written resume.
-                        you can highlight the content using some colors or different font styles but the overall design should be simple and professional.
-                        The content should be ATS friendly, i.e. it should be easily parsable by ATS systems without losing important information.
-                        The resume should not be so lengthy, it should ideally be 1-2 pages long when converted to PDF. Focus on quality rather than quantity and make sure to include all the relevant information that can increase the candidate's chances of getting an interview call for the given job description.
-                    `;
+The response must be JSON with "html" field only.
+The resume should be ATS friendly, professional, and 1-2 pages long.
+`;
 
   const response = await ai.models.generateContent({
     model: "gemini-3-flash-preview",
@@ -178,11 +215,9 @@ async function generateResumePdf({ resume, selfDescription, jobDescription }) {
     },
   });
 
-  const jsonContent = JSON.parse(response.text);
+  const jsonContent = JSON.parse(response.text as string);
 
   const pdfBuffer = await generatePdfFromHtml(jsonContent.html);
 
   return pdfBuffer;
 }
-
-module.exports = { generateInterviewReport, generateResumePdf };

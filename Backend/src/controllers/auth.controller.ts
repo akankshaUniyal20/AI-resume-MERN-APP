@@ -1,17 +1,27 @@
-const userModel = require("../models/user.model");
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
-const tokenBlacklistModel = require("../models/blacklist.model");
+import { Request, Response } from "express";
+import userModel from "../models/user.model";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import tokenBlacklistModel from "../models/blacklist.model";
+
+const isProduction = process.env.NODE_ENV === "production";
+
+type AuthRequest = Request & {
+  user?: {
+    id: string;
+    username?: string;
+  };
+  cookies: {
+    token?: string;
+  };
+};
 
 /**
  * @name registerUserController
  * @description register a new user, expects username, email and password in the request body
  * @access Public
  */
-
-const isProduction = process.env.NODE_ENV === "production";
-
-async function registerUserController(req, res) {
+export async function registerUserController(req: Request, res: Response) {
   const { username, email, password } = req.body;
 
   if (!username || !email || !password) {
@@ -40,8 +50,8 @@ async function registerUserController(req, res) {
 
   const token = jwt.sign(
     { id: user._id, username: user.username },
-    process.env.JWT_SECRET,
-    { expiresIn: "1d" },
+    process.env.JWT_SECRET as string,
+    { expiresIn: "1d" }
   );
 
   res.cookie("token", token, {
@@ -50,7 +60,7 @@ async function registerUserController(req, res) {
     sameSite: isProduction ? "none" : "lax",
   });
 
-  res.status(201).json({
+  return res.status(201).json({
     message: "User registered successfully",
     user: {
       id: user._id,
@@ -65,7 +75,7 @@ async function registerUserController(req, res) {
  * @description login a user, expects email and password in the request body
  * @access Public
  */
-async function loginUserController(req, res) {
+export async function loginUserController(req: Request, res: Response) {
   const { email, password } = req.body;
 
   const user = await userModel.findOne({ email });
@@ -86,8 +96,8 @@ async function loginUserController(req, res) {
 
   const token = jwt.sign(
     { id: user._id, username: user.username },
-    process.env.JWT_SECRET,
-    { expiresIn: "1d" },
+    process.env.JWT_SECRET as string,
+    { expiresIn: "1d" }
   );
 
   res.cookie("token", token, {
@@ -96,7 +106,7 @@ async function loginUserController(req, res) {
     sameSite: isProduction ? "none" : "lax",
   });
 
-  res.status(200).json({
+  return res.status(200).json({
     message: "User loggedIn successfully.",
     user: {
       id: user._id,
@@ -111,8 +121,8 @@ async function loginUserController(req, res) {
  * @description clear token from user cookie and add the token in blacklist
  * @access public
  */
-async function logoutUserController(req, res) {
-  const token = req.cookies.token;
+export async function logoutUserController(req: AuthRequest, res: Response) {
+  const token = req.cookies?.token;
 
   if (token) {
     await tokenBlacklistModel.create({ token });
@@ -124,7 +134,7 @@ async function logoutUserController(req, res) {
     sameSite: isProduction ? "none" : "lax",
   });
 
-  res.status(200).json({
+  return res.status(200).json({
     message: "User logged out successfully",
   });
 }
@@ -134,10 +144,16 @@ async function logoutUserController(req, res) {
  * @description get the current logged in user details.
  * @access private
  */
-async function getMeController(req, res) {
-  const user = await userModel.findById(req.user.id);
+export async function getMeController(req: AuthRequest, res: Response) {
+  const user = await userModel.findById(req.user?.id);
 
-  res.status(200).json({
+  if (!user) {
+    return res.status(404).json({
+      message: "User not found",
+    });
+  }
+
+  return res.status(200).json({
     message: "User details fetched successfully",
     user: {
       id: user._id,
@@ -146,10 +162,3 @@ async function getMeController(req, res) {
     },
   });
 }
-
-module.exports = {
-  registerUserController,
-  loginUserController,
-  logoutUserController,
-  getMeController,
-};
