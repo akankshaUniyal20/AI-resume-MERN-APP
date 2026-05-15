@@ -121,9 +121,9 @@ export async function generateResumePdfController(
   const { resume, jobDescription, selfDescription } = interviewReport;
 
   const pdfBuffer = await generateResumePdf({
-    resume,
+    resume: resume || "",
     jobDescription,
-    selfDescription,
+    selfDescription: selfDescription || "",
   });
 
   res.set({
