@@ -40,7 +40,7 @@ export async function authUser(
 
     req.user = decoded;
 
-    next();
+    return next();
   } catch (err) {
     return res.status(401).json({
       message: "Invalid token.",

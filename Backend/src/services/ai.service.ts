@@ -152,12 +152,12 @@ export async function generatePdfFromHtml(htmlContent: string) {
     browser = await puppeteer.launch({
       args: chromium.args,
       executablePath: await chromium.executablePath(),
-      headless: chromium.headless,
+      headless: true,
     });
   } else {
     // ✅ LOCAL WINDOWS FIX (NO chromium path here)
     browser = await puppeteer.launch({
-      headless: "new",
+      headless: true,
       args: ["--no-sandbox", "--disable-setuid-sandbox"],
     });
   }
@@ -165,7 +165,7 @@ export async function generatePdfFromHtml(htmlContent: string) {
   const page = await browser.newPage();
 
   await page.setContent(htmlContent, {
-    waitUntil: "networkidle0",
+    waitUntil: "domcontentloaded",
   });
 
   const pdfBuffer = await page.pdf({
