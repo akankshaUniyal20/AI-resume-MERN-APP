@@ -1,8 +1,42 @@
 import React, { useState, useEffect } from "react";
 import "../style/interview.scss";
-import { useInterview } from "../hooks/useInterview.js";
+import { useInterview } from "../hooks/useInterview";
 import { useNavigate, useParams } from "react-router";
 import { IoArrowBack } from "react-icons/io5";
+
+interface Question {
+  question: string;
+  intention: string;
+  answer: string;
+}
+
+interface RoadMapDayType {
+  day: number;
+  focus: string;
+  tasks: string[];
+}
+
+interface SkillGap {
+  skill: string;
+  severity: string;
+}
+
+interface InterviewReport {
+  technicalQuestions: Question[];
+  behavioralQuestions: Question[];
+  preparationPlan: RoadMapDayType[];
+  matchScore: number;
+  skillGaps: SkillGap[];
+}
+
+interface QuestionCardProps {
+  item: Question;
+  index: number;
+}
+
+interface RoadMapDayProps {
+  day: RoadMapDayType;
+}
 
 const NAV_ITEMS = [
   {
@@ -66,13 +100,19 @@ const NAV_ITEMS = [
 ];
 
 // ── Sub-components ────────────────────────────────────────────────────────────
-const QuestionCard = ({ item, index }) => {
-  const [open, setOpen] = useState(false);
+const QuestionCard = ({
+  item,
+  index,
+}: QuestionCardProps): React.ReactElement => {
+  const [open, setOpen] = useState<boolean>(false);
+
   return (
     <div className="q-card">
       <div className="q-card__header" onClick={() => setOpen((o) => !o)}>
         <span className="q-card__index">Q{index + 1}</span>
+
         <p className="q-card__question">{item.question}</p>
+
         <span
           className={`q-card__chevron ${open ? "q-card__chevron--open" : ""}`}
         >
@@ -91,18 +131,22 @@ const QuestionCard = ({ item, index }) => {
           </svg>
         </span>
       </div>
+
       {open && (
         <div className="q-card__body">
           <div className="q-card__section">
             <span className="q-card__tag q-card__tag--intention">
               Intention
             </span>
+
             <p>{item.intention}</p>
           </div>
+
           <div className="q-card__section">
             <span className="q-card__tag q-card__tag--answer">
               Model Answer
             </span>
+
             <p>{item.answer}</p>
           </div>
         </div>
@@ -111,12 +155,14 @@ const QuestionCard = ({ item, index }) => {
   );
 };
 
-const RoadMapDay = ({ day }) => (
+const RoadMapDay = ({ day }: RoadMapDayProps): React.ReactElement => (
   <div className="roadmap-day">
     <div className="roadmap-day__header">
       <span className="roadmap-day__badge">Day {day.day}</span>
+
       <h3 className="roadmap-day__focus">{day.focus}</h3>
     </div>
+
     <ul className="roadmap-day__tasks">
       {day.tasks.map((task, i) => (
         <li key={i}>
@@ -129,10 +175,20 @@ const RoadMapDay = ({ day }) => (
 );
 
 // ── Main Component ────────────────────────────────────────────────────────────
-const Interview = () => {
-  const [activeNav, setActiveNav] = useState("technical");
-  const { report, getReportById, loading, getResumePdf } = useInterview();
-  const { interviewId } = useParams();
+const Interview = (): React.ReactElement => {
+  const [activeNav, setActiveNav] = useState<string>("technical");
+
+  const { report, getReportById, loading, getResumePdf } = useInterview() as {
+    report: InterviewReport | null;
+    getReportById: (id: string) => void;
+    loading: boolean;
+    getResumePdf: (id: string) => void;
+  };
+
+  const { interviewId } = useParams<{
+    interviewId: string;
+  }>();
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -165,22 +221,30 @@ const Interview = () => {
             <IoArrowBack />
             Dashboard
           </span>
+
           <div className="nav-content">
             <p className="interview-nav__label">Sections</p>
+
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
-                className={`interview-nav__item ${activeNav === item.id ? "interview-nav__item--active" : ""}`}
+                className={`interview-nav__item ${
+                  activeNav === item.id ? "interview-nav__item--active" : ""
+                }`}
                 onClick={() => setActiveNav(item.id)}
               >
                 <span className="interview-nav__icon">{item.icon}</span>
+
                 {item.label}
               </button>
             ))}
           </div>
+
           <button
             onClick={() => {
-              getResumePdf(interviewId);
+              if (interviewId) {
+                getResumePdf(interviewId);
+              }
             }}
             className="button primary-button"
           >
@@ -205,10 +269,12 @@ const Interview = () => {
             <section>
               <div className="content-header">
                 <h2>Technical Questions</h2>
+
                 <span className="content-header__count">
                   {report.technicalQuestions.length} questions
                 </span>
               </div>
+
               <div className="q-list">
                 {report.technicalQuestions.map((q, i) => (
                   <QuestionCard key={i} item={q} index={i} />
@@ -221,10 +287,12 @@ const Interview = () => {
             <section>
               <div className="content-header">
                 <h2>Behavioral Questions</h2>
+
                 <span className="content-header__count">
                   {report.behavioralQuestions.length} questions
                 </span>
               </div>
+
               <div className="q-list">
                 {report.behavioralQuestions.map((q, i) => (
                   <QuestionCard key={i} item={q} index={i} />
@@ -237,10 +305,12 @@ const Interview = () => {
             <section>
               <div className="content-header">
                 <h2>Preparation Road Map</h2>
+
                 <span className="content-header__count">
                   {report.preparationPlan.length}-day plan
                 </span>
               </div>
+
               <div className="roadmap-list">
                 {report.preparationPlan.map((day) => (
                   <RoadMapDay key={day.day} day={day} />
@@ -257,10 +327,13 @@ const Interview = () => {
           {/* Match Score */}
           <div className="match-score">
             <p className="match-score__label">Match Score</p>
+
             <div className={`match-score__ring ${scoreColor}`}>
               <span className="match-score__value">{report.matchScore}</span>
+
               <span className="match-score__pct">%</span>
             </div>
+
             <p className="match-score__sub">Strong match for this role</p>
           </div>
 
@@ -269,6 +342,7 @@ const Interview = () => {
           {/* Skill Gaps */}
           <div className="skill-gaps">
             <p className="skill-gaps__label">Skill Gaps</p>
+
             <div className="skill-gaps__list">
               {report.skillGaps.map((gap, i) => (
                 <span
