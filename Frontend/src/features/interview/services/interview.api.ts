@@ -5,6 +5,16 @@ const api = axios.create({
   withCredentials: true,
 });
 
+export interface GenerateInterviewReportParams {
+  jobDescription: string;
+  selfDescription: string;
+  resumeFile: File;
+}
+
+export interface GenerateResumePdfParams {
+  interviewReportId: string;
+}
+
 /**
  * @description Service to generate interview report based on user self description, resume and job description.
  */
@@ -12,8 +22,9 @@ export const generateInterviewReport = async ({
   jobDescription,
   selfDescription,
   resumeFile,
-}) => {
+}: GenerateInterviewReportParams) => {
   const formData = new FormData();
+
   formData.append("jobDescription", jobDescription);
   formData.append("selfDescription", selfDescription);
   formData.append("resume", resumeFile);
@@ -30,7 +41,7 @@ export const generateInterviewReport = async ({
 /**
  * @description Service to get interview report by interviewId.
  */
-export const getInterviewReportById = async (interviewId) => {
+export const getInterviewReportById = async (interviewId: string) => {
   const response = await api.get(`/api/interview/report/${interviewId}`);
 
   return response.data;
@@ -48,7 +59,9 @@ export const getAllInterviewReports = async () => {
 /**
  * @description Service to generate resume pdf based on user self description, resume content and job description.
  */
-export const generateResumePdf = async ({ interviewReportId }) => {
+export const generateResumePdf = async ({
+  interviewReportId,
+}: GenerateResumePdfParams): Promise<Blob> => {
   const response = await api.post(
     `/api/interview/resume/pdf/${interviewReportId}`,
     null,
@@ -59,3 +72,5 @@ export const generateResumePdf = async ({ interviewReportId }) => {
 
   return response.data;
 };
+
+export default api;

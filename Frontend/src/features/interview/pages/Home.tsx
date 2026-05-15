@@ -1,31 +1,58 @@
-import React, { useState, useRef } from "react";
+import React, { useRef, useState } from "react";
 import "../style/home.scss";
-import { useInterview } from "../hooks/useInterview.js";
+import { useInterview } from "../hooks/useInterview";
 import { useNavigate } from "react-router";
-import { FaFile } from "react-icons/fa";
 import { HiOutlineDocumentText } from "react-icons/hi";
-const Home = () => {
-  const { loading, generateReport, reports } = useInterview();
-  const [jobDescription, setJobDescription] = useState("");
-  const [selfDescription, setSelfDescription] = useState("");
-  const resumeInputRef = useRef();
+
+interface Report {
+  _id: string;
+  title?: string;
+  createdAt: string;
+  matchScore: number;
+}
+
+interface GenerateReportResponse {
+  _id: string;
+}
+
+interface UseInterviewType {
+  loading: boolean;
+  generateReport: (data: {
+    jobDescription: string;
+    selfDescription: string;
+    resumeFile: File | null;
+  }) => Promise<GenerateReportResponse>;
+  reports: Report[];
+}
+
+const Home = (): React.ReactElement => {
+  const { loading, generateReport, reports } =
+    useInterview() as UseInterviewType;
+
+  const [jobDescription, setJobDescription] = useState<string>("");
+
+  const [selfDescription, setSelfDescription] = useState<string>("");
+
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+  const resumeInputRef = useRef<HTMLInputElement | null>(null);
 
   const navigate = useNavigate();
 
-  const [selectedFile, setSelectedFile] = useState(null);
+  const handleGenerateReport = async (): Promise<void> => {
+    const resumeFile = resumeInputRef.current?.files?.[0] || null;
 
-  const handleGenerateReport = async () => {
-    const resumeFile = resumeInputRef.current.files[0];
     const data = await generateReport({
       jobDescription,
       selfDescription,
       resumeFile,
     });
+
     navigate(`/interview/${data._id}`);
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    const file = e.target.files?.[0];
 
     if (file) {
       setSelectedFile(file);
@@ -47,6 +74,7 @@ const Home = () => {
         <h1>
           Create Your Custom <span className="highlight">Interview Plan</span>
         </h1>
+
         <p>
           Let our AI analyze the job requirements and your unique profile to
           build a winning strategy.
@@ -72,13 +100,18 @@ const Home = () => {
                   strokeLinejoin="round"
                 >
                   <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+
                   <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
                 </svg>
               </span>
+
               <h2>Target Job Description</h2>
+
               <span className="badge badge--required">Required</span>
             </div>
+
             <textarea
+              value={jobDescription}
               onChange={(e) => {
                 setJobDescription(e.target.value);
               }}
@@ -86,7 +119,10 @@ const Home = () => {
               placeholder={`Paste the full job description here...\ne.g. 'Senior Frontend Engineer at Google requires proficiency in React, TypeScript, and large-scale system design...'`}
               maxLength={5000}
             />
-            <div className="char-counter">0 / 5000 chars</div>
+
+            <div className="char-counter">
+              {jobDescription.length} / 5000 chars
+            </div>
           </div>
 
           {/* Vertical Divider */}
@@ -108,9 +144,11 @@ const Home = () => {
                   strokeLinejoin="round"
                 >
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+
                   <circle cx="12" cy="7" r="4" />
                 </svg>
               </span>
+
               <h2>Your Profile</h2>
             </div>
 
@@ -120,6 +158,7 @@ const Home = () => {
                 Upload Resume
                 <span className="badge badge--best">Best Results</span>
               </label>
+
               <label className="dropzone" htmlFor="resume">
                 <span className="dropzone__icon">
                   <svg
@@ -134,14 +173,19 @@ const Home = () => {
                     strokeLinejoin="round"
                   >
                     <polyline points="16 16 12 12 8 16" />
+
                     <line x1="12" y1="12" x2="12" y2="21" />
+
                     <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" />
                   </svg>
                 </span>
+
                 <p className="dropzone__title">
                   Click to upload or drag &amp; drop
                 </p>
+
                 <p className="dropzone__subtitle">PDF or DOCX (Max 5MB)</p>
+
                 <input
                   ref={resumeInputRef}
                   hidden
@@ -155,35 +199,20 @@ const Home = () => {
             </div>
 
             {/* Uploaded File Preview */}
-            {/* {selectedFile && (
-              <div className="uploaded-file">
-                <div className="uploaded-file__left">
-                  <FaFile />
-                </div>
-
-                <div className="uploaded-file__info">
-                  <p className="uploaded-file__name">{selectedFile.name}</p>
-
-                  <p className="uploaded-file__size">
-                    {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
-                  </p>
-                </div>
-
-                <div className="uploaded-file__success">Uploaded</div>
-              </div>
-            )} */}
-
             {selectedFile && (
               <div className="uploaded-file">
                 <div className="uploaded-file__left">
                   <HiOutlineDocumentText />
                 </div>
+
                 <div className="uploaded-file__info">
                   <p className="uploaded-file__name">{selectedFile.name}</p>
+
                   <p className="uploaded-file__size">
                     {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
                   </p>
                 </div>
+
                 <div className="uploaded-file__success">Uploaded</div>
               </div>
             )}
@@ -198,7 +227,9 @@ const Home = () => {
               <label className="section-label" htmlFor="selfDescription">
                 Quick Self-Description
               </label>
+
               <textarea
+                value={selfDescription}
                 onChange={(e) => {
                   setSelfDescription(e.target.value);
                 }}
@@ -220,6 +251,7 @@ const Home = () => {
                   fill="currentColor"
                 >
                   <circle cx="12" cy="12" r="10" />
+
                   <line
                     x1="12"
                     y1="8"
@@ -228,6 +260,7 @@ const Home = () => {
                     stroke="#1a1f27"
                     strokeWidth="2"
                   />
+
                   <line
                     x1="12"
                     y1="16"
@@ -238,6 +271,7 @@ const Home = () => {
                   />
                 </svg>
               </span>
+
               <p>
                 Either a <strong>Resume</strong> or a{" "}
                 <strong>Self Description</strong> is required to generate a
@@ -252,6 +286,7 @@ const Home = () => {
           <span className="footer-info">
             AI-Powered Strategy Generation &bull; Approx 30s
           </span>
+
           <button onClick={handleGenerateReport} className="generate-btn">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -271,6 +306,7 @@ const Home = () => {
       {reports.length > 0 && (
         <section className="recent-reports">
           <h2>My Recent Interview Plans</h2>
+
           <ul className="reports-list">
             {reports.map((report) => (
               <li
@@ -279,11 +315,19 @@ const Home = () => {
                 onClick={() => navigate(`/interview/${report._id}`)}
               >
                 <h3>{report.title || "Untitled Position"}</h3>
+
                 <p className="report-meta">
                   Generated on {new Date(report.createdAt).toLocaleDateString()}
                 </p>
+
                 <p
-                  className={`match-score ${report.matchScore >= 80 ? "score--high" : report.matchScore >= 60 ? "score--mid" : "score--low"}`}
+                  className={`match-score ${
+                    report.matchScore >= 80
+                      ? "score--high"
+                      : report.matchScore >= 60
+                        ? "score--mid"
+                        : "score--low"
+                  }`}
                 >
                   Match Score: {report.matchScore}%
                 </p>
@@ -296,7 +340,9 @@ const Home = () => {
       {/* Page Footer */}
       <footer className="page-footer">
         <a href="#">Privacy Policy</a>
+
         <a href="#">Terms of Service</a>
+
         <a href="#">Help Center</a>
       </footer>
     </div>

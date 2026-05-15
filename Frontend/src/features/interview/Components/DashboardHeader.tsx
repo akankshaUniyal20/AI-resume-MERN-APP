@@ -1,18 +1,32 @@
 import React, { useState } from "react";
 import { FaUserCircle, FaChevronDown, FaSignOutAlt } from "react-icons/fa";
+
 import { FiSettings } from "react-icons/fi";
 import { MdOutlinePersonOutline } from "react-icons/md";
 import { RiRobot2Line } from "react-icons/ri";
 import { Link } from "react-router-dom";
+
 import { useAuth } from "../../auth/hooks/useAuth";
 import "../style/dashboardHeader.scss";
 
-const DashboardHeader = () => {
-  const [open, setOpen] = useState(false);
-  const { loading, user, handleLogout } = useAuth();
+interface User {
+  username?: string;
+}
+
+interface UseAuthType {
+  loading: boolean;
+  user: User | null;
+  handleLogout: () => void;
+}
+
+const DashboardHeader = (): React.ReactElement => {
+  const [open, setOpen] = useState<boolean>(false);
+
+  const { loading, user, handleLogout } = useAuth() as UseAuthType;
 
   if (loading) {
     console.log("Loading user data...");
+
     return (
       <main>
         <h1>Loading.......</h1>
@@ -25,6 +39,7 @@ const DashboardHeader = () => {
       {/* Logo */}
       <Link to="/" className="dashboard-logo">
         <RiRobot2Line className="logo-icon" />
+
         <h1>
           Interview <span>AI</span>
         </h1>
