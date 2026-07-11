@@ -1,109 +1,400 @@
-# React + Vite
+# React + Vite Frontend - AI Resume MERN App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern React + Vite frontend application for the AI Resume MERN App, featuring TypeScript support, SCSS styling, and comprehensive tooling for development and production builds.
 
-Currently, two official plugins are available:
+## 📋 Table of Contents
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://v[...])
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- [Overview](#overview)
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Available Scripts](#available-scripts)
+- [Project Structure](#project-structure)
+- [Tech Stack](#tech-stack)
+- [Development](#development)
+- [Building for Production](#building-for-production)
+- [Environment Variables](#environment-variables)
+- [Configuration](#configuration)
+- [Contributing Guidelines](#contributing-guidelines)
+- [Troubleshooting](#troubleshooting)
+- [License](#license)
 
-## React Compiler
+## 🎯 Overview
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+This is the frontend layer of the AI Resume MERN (MongoDB, Express, React, Node.js) application. It provides a user-friendly interface for interacting with AI-powered resume features.
 
-## Expanding the ESLint configuration
+**Key Features:**
+- ⚡ Hot Module Replacement (HMR) for instant feedback during development
+- 🎨 SCSS support for advanced styling
+- 📝 TypeScript for type-safe code
+- 🚀 Vite for ultra-fast builds
+- 🛣️ React Router for client-side routing
+- 🔌 Axios for API communication
+- 🎯 ESLint for code quality
+- 🏗️ Modular component architecture
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-v[...])
+## 📦 Prerequisites
 
-## Project Overview
+- **Node.js** v16 or higher (recommended: v18+)
+- **npm** v7+ or **yarn** v1.22+
+- Modern web browser (Chrome, Firefox, Safari, Edge)
+- Git for version control
 
-A React + Vite frontend application for an AI Resume MERN App, featuring TypeScript support, SCSS styling, and modern development tools.
+### Verify Installation
 
-## Prerequisites
+```bash
+node --version
+npm --version
+```
 
-- Node.js (v16 or higher)
-- npm or yarn
+## 🚀 Installation
 
-## Installation
-
-1. Navigate to the Frontend directory:
+### 1. Navigate to the Frontend Directory
 
 ```bash
 cd Frontend
 ```
 
-2. Install dependencies:
+### 2. Install Dependencies
 
+Using npm:
 ```bash
 npm install
 ```
 
-## Available Scripts
+Or using yarn:
+```bash
+yarn install
+```
 
-- `npm run dev` - Start the development server with Hot Module Replacement (HMR)
-- `npm run build` - Build the project for production
-- `npm run lint` - Run ESLint to check code quality
-- `npm run preview` - Preview the production build locally
+### 3. Verify Installation
 
-## Project Structure
+```bash
+npm run lint
+```
+
+This ensures all dependencies are properly installed.
+
+## 📜 Available Scripts
+
+All commands should be run from the `Frontend` directory:
+
+### Development
+
+```bash
+npm run dev
+```
+- Starts the development server with HMR
+- Available at `http://localhost:5173`
+- Changes auto-reload in the browser
+
+### Build
+
+```bash
+npm run build
+```
+- Builds the project for production
+- Optimizes and minifies code
+- Output in `dist/` directory
+- Ready for deployment
+
+### Preview
+
+```bash
+npm run preview
+```
+- Preview the production build locally
+- Available at `http://localhost:4173`
+- Useful for testing before deployment
+
+### Linting
+
+```bash
+npm run lint
+```
+- Runs ESLint to check code quality
+- Identifies potential issues
+- Follows configured rules
+
+## 📁 Project Structure
 
 ```
 Frontend/
 ├── src/
-│   ├── components/     # Reusable React components
-│   ├── pages/         # Page components
-│   ├── styles/        # SCSS stylesheets
-│   ├── App.jsx        # Main App component
-│   └── main.jsx       # Entry point
-├── public/            # Static assets
-├── package.json       # Project dependencies
-└── vite.config.js     # Vite configuration
+│   ├── components/          # Reusable React components
+│   │   ├── Header/
+│   │   ├── Footer/
+│   │   ├── Navigation/
+│   │   └── ...
+│   ├── pages/               # Page components (views)
+│   │   ├── Home/
+│   │   ├── Resume/
+│   │   ├── Dashboard/
+│   │   └── ...
+│   ├── services/            # API services (Axios instances)
+│   │   └── api.js
+│   ├── styles/              # SCSS stylesheets
+│   │   ├── main.scss
+│   │   ├── variables.scss
+│   │   └── ...
+│   ├── utils/               # Utility functions
+│   │   ├── helpers.js
+│   │   └── constants.js
+│   ├── hooks/               # Custom React hooks
+│   ├── contexts/            # React Context API
+│   ├── App.jsx              # Main App component
+│   └── main.jsx             # Application entry point
+├── public/                  # Static assets
+│   ├── favicon.ico
+│   └── ...
+├── .env                     # Environment variables (local)
+├── .env.example             # Environment variables template
+├── .eslintrc.cjs            # ESLint configuration
+├── vite.config.js           # Vite configuration
+├── package.json             # Project dependencies & scripts
+├── index.html               # HTML template
+└── README.md                # This file
 ```
 
-## Tech Stack
+## 🛠️ Tech Stack
 
-- **React** - UI library
-- **Vite** - Build tool and dev server
-- **TypeScript** - Type safety
-- **React Router** - Client-side routing
-- **Axios** - HTTP client
-- **SCSS** - Styling
-- **React Icons** - Icon library
-- **ESLint** - Code linting
+| Technology | Purpose | Version |
+|-----------|---------|---------|
+| **React** | UI library | ^18.0 |
+| **Vite** | Build tool & dev server | ^4.0 |
+| **TypeScript** | Type safety | ^5.0 |
+| **React Router** | Client-side routing | ^6.0 |
+| **Axios** | HTTP client for API calls | ^1.0 |
+| **SCSS** | Advanced styling | - |
+| **React Icons** | Icon library | ^4.0 |
+| **ESLint** | Code linting | ^8.0 |
 
-## Development
+## 💻 Development
 
-Start the development server:
+### Starting Development Server
 
 ```bash
 npm run dev
 ```
 
-The app will be available at `http://localhost:5173`
+The application will open at `http://localhost:5173`
 
-## Build for Production
+### Key Development Features
+
+1. **Hot Module Replacement (HMR)** - Instant code reload without full page refresh
+2. **Fast Refresh** - Component state preserved during edits
+3. **Source Maps** - Easy debugging with original source code
+4. **ESLint Integration** - Real-time code quality feedback
+
+### Code Organization Best Practices
+
+- Keep components focused and reusable
+- Use TypeScript for type safety
+- Organize styles in SCSS modules
+- Use custom hooks for shared logic
+- Maintain clear separation of concerns
+
+## 🏗️ Building for Production
+
+### Create Optimized Build
 
 ```bash
 npm run build
 ```
 
-## Environment Variables
+This generates:
+- Minified and bundled JavaScript
+- Optimized assets
+- Source maps for debugging
+- Output directory: `dist/`
 
-Create a `.env` file in the Frontend directory (if needed):
+### Preview Production Build
 
+```bash
+npm run preview
 ```
+
+Allows you to test the production build locally before deployment.
+
+### Deployment Checklist
+
+- [ ] All dependencies updated: `npm update`
+- [ ] Code linting passed: `npm run lint`
+- [ ] Build completes without errors: `npm run build`
+- [ ] Preview build works: `npm run preview`
+- [ ] Environment variables configured
+- [ ] API endpoints verified
+- [ ] All tests passing (if applicable)
+
+## 🔐 Environment Variables
+
+### Setup
+
+1. Create a `.env` file in the Frontend directory:
+
+```bash
+cp .env.example .env
+```
+
+### Required Environment Variables
+
+```env
+# API Configuration
 VITE_API_URL=http://localhost:5000
+VITE_API_TIMEOUT=10000
+
+# Application Configuration
+VITE_APP_NAME=AI Resume Builder
+VITE_APP_VERSION=1.0.0
+
+# Optional: Analytics, Third-party APIs
+VITE_ANALYTICS_ID=your_analytics_id
 ```
 
-## Contributing
+### Important Notes
 
-When developing:
+- Prefix all environment variables with `VITE_` (Vite requirement)
+- Never commit `.env` file to version control
+- Use `.env.example` as a template
+- Different environments may need different `.env` files:
+  - `.env.local` (local development)
+  - `.env.production` (production)
+  - `.env.staging` (staging)
 
-1. Follow ESLint rules
-2. Use TypeScript for type safety
-3. Keep components modular and reusable
-4. Use SCSS for styling
+## ⚙️ Configuration
 
-## License
+### Vite Configuration (`vite.config.js`)
 
-This is part of the AI Resume MERN App project.
+Customize build settings, proxy configuration, and plugin options here.
+
+### ESLint Configuration (`.eslintrc.cjs`)
+
+Enforces code quality standards. Key rules:
+- React best practices
+- Accessibility standards
+- Code style consistency
+- No unused variables
+
+### TypeScript Configuration (`tsconfig.json`)
+
+Defines TypeScript compiler options and strict type-checking rules.
+
+## 🤝 Contributing Guidelines
+
+### Before Starting Development
+
+1. Create a new branch from `main`:
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+
+2. Keep your branch up to date:
+   ```bash
+   git pull origin main
+   ```
+
+### During Development
+
+1. **Follow ESLint Rules**
+   ```bash
+   npm run lint
+   ```
+
+2. **Use TypeScript** - Add type annotations for better type safety
+
+3. **Component Best Practices**
+   - Keep components small and focused
+   - Use functional components with hooks
+   - Prop validation with TypeScript interfaces
+   - Meaningful component names
+
+4. **Code Style**
+   - Use SCSS for styling (not inline styles when possible)
+   - Follow consistent naming conventions
+   - Add comments for complex logic
+   - Keep code DRY (Don't Repeat Yourself)
+
+### Commit Guidelines
+
+```bash
+# Format: type: description
+git commit -m "feat: add resume preview component"
+git commit -m "fix: resolve styling issues on mobile"
+git commit -m "docs: update README with setup instructions"
+```
+
+Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`
+
+## 🔧 Troubleshooting
+
+### Port Already in Use
+
+If port 5173 is already in use:
+
+```bash
+# Change port in vite.config.js or use:
+npm run dev -- --port 3000
+```
+
+### Dependencies Not Installing
+
+```bash
+# Clear npm cache
+npm cache clean --force
+
+# Remove node_modules and package-lock.json
+rm -rf node_modules package-lock.json
+
+# Reinstall
+npm install
+```
+
+### Build Fails
+
+```bash
+# Check for TypeScript errors
+npm run lint
+
+# Clear Vite cache
+rm -rf dist node_modules/.vite
+
+# Rebuild
+npm run build
+```
+
+### HMR Not Working
+
+- Check that `http://localhost:5173` is accessible
+- Verify firewall isn't blocking connections
+- Try clearing browser cache: `Ctrl+Shift+Delete` (Chrome)
+
+### API Requests Failing
+
+- Verify `VITE_API_URL` in `.env` matches backend URL
+- Ensure backend server is running
+- Check browser console for CORS errors
+- Verify backend has CORS enabled
+
+### Memory Issues During Build
+
+```bash
+# Increase Node memory limit
+NODE_OPTIONS=--max-old-space-size=4096 npm run build
+```
+
+## 📝 License
+
+This project is part of the **AI Resume MERN App** project.
+
+---
+
+## 📞 Support & Questions
+
+For issues or questions:
+1. Check the [Troubleshooting](#troubleshooting) section
+2. Review the documentation links in [Tech Stack](#tech-stack)
+3. Open an issue in the repository
+4. Contact the development team
+
+---
+
+**Last Updated:** 2024 | **React Version:** 18+ | **Vite Version:** 4+
